@@ -38,7 +38,7 @@ export function SalesTab({ data, onChange }: SalesTabProps) {
                 />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="ventas_moneda">Ventas en Moneda/Otros</Label>
+                <Label htmlFor="ventas_moneda">Ventas en Moneda</Label>
                 <CurrencyInput
                     id="ventas_moneda"
                     value={data.ventas_moneda}
