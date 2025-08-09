@@ -142,11 +142,11 @@ export default function DashboardPage() {
 
       <main className="container mx-auto p-4">
         <Tabs defaultValue="sales" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
-            <TabsTrigger value="sales"><DollarSign className="mr-2 h-4 w-4"/>Ventas</TabsTrigger>
-            <TabsTrigger value="production"><FileSpreadsheet className="mr-2 h-4 w-4"/>Producción</TabsTrigger>
-            <TabsTrigger value="expenses"><Package className="mr-2 h-4 w-4"/>Gastos</TabsTrigger>
-            <TabsTrigger value="stats"><BarChart2 className="mr-2 h-4 w-4"/>Estadísticas</TabsTrigger>
+          <TabsList className="h-auto flex-wrap md:grid md:grid-cols-4 md:h-10">
+            <TabsTrigger value="sales" className="flex-1"><DollarSign className="mr-2 h-4 w-4"/>Ventas</TabsTrigger>
+            <TabsTrigger value="production" className="flex-1"><FileSpreadsheet className="mr-2 h-4 w-4"/>Producción</TabsTrigger>
+            <TabsTrigger value="expenses" className="flex-1"><Package className="mr-2 h-4 w-4"/>Gastos</TabsTrigger>
+            <TabsTrigger value="stats" className="flex-1"><BarChart2 className="mr-2 h-4 w-4"/>Estadísticas</TabsTrigger>
           </TabsList>
           
           <TabsContent value="sales" className="mt-4">
