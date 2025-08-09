@@ -125,8 +125,8 @@ export function StatisticsTab({ localId }: { localId: string }) {
                 </div>
                 <div className="space-y-2">
                     <h3 className="font-semibold text-lg text-primary border-b pb-2">Resumen de Producción</h3>
-                     <StatItem label="Número de Arepas Producidas" value={stats.numero_produccion_arepas} unit="unid." />
-                    <StatItem label="Número de Arepas Vendidas" value={numero_venta_arepas} unit="unid." />
+                     <StatItem label="Número de Arepas Producidas" value={stats.numero_produccion_arepas} unit="uds" />
+                    <StatItem label="Número de Arepas Vendidas" value={numero_venta_arepas} unit="uds" />
                 </div>
             </CardContent>
             <CardFooter className="flex-col items-start gap-4 pt-6">
