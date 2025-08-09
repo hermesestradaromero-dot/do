@@ -13,10 +13,10 @@ import { Separator } from '@/components/ui/separator';
 
 const calculateInsumos = (produccion_total: number) => {
     let maiz = 0, azucar = 0, polvo = 0, mantequilla = 0, manteca = 0, sal = 0;
-    if (produccion_total >= 500 && produccion_total <= 850) { maiz = 25; azucar = 9; polvo = 8; mantequilla = 9; manteca = 4; sal = 0.7; }
-    else if (produccion_total >= 1000 && produccion_total <= 1700) { maiz = 50; azucar = 18; polvo = 16; mantequilla = 18; manteca = 8; sal = 1.4; }
-    else if (produccion_total >= 2000 && produccion_total <= 2550) { maiz = 75; azucar = 27; polvo = 24; mantequilla = 27; manteca = 12; sal = 2.1; }
-    else if (produccion_total >= 3000 && produccion_total <= 3400) { maiz = 100; azucar = 36; polvo = 32; mantequilla = 36; manteca = 16; sal = 2.8; }
+    if (produccion_total >= 500 && produccion_total <= 900) { maiz = 25; azucar = 9; polvo = 8; mantequilla = 9; manteca = 4; sal = 0.7; }
+    else if (produccion_total >= 1000 && produccion_total <= 1800) { maiz = 50; azucar = 18; polvo = 16; mantequilla = 18; manteca = 8; sal = 1.4; }
+    else if (produccion_total >= 1900 && produccion_total <= 2700) { maiz = 75; azucar = 27; polvo = 24; mantequilla = 27; manteca = 12; sal = 2.1; }
+    else if (produccion_total >= 2800 && produccion_total <= 3600) { maiz = 100; azucar = 36; polvo = 32; mantequilla = 36; manteca = 16; sal = 2.8; }
     const queso = produccion_total > 0 ? produccion_total / 330 : 0;
     return { maiz, azucar, polvo, mantequilla, manteca, sal, queso };
 };
