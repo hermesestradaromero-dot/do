@@ -120,7 +120,7 @@ export function StatisticsTab({ localId }: { localId: string }) {
                     <h3 className="font-semibold text-lg text-primary border-b pb-2">Resumen Financiero</h3>
                     <StatItem label="Venta Total de Arepas" value={venta_de_arepas} unit="COP" />
                     <StatItem label="Suma Total de Gastos" value={stats.suma_total_gastos} unit="COP" />
-                    <StatItem label="Ganancia Real (Ventas - Gastos)" value={ganancia_real} unit="COP" />
+                    <StatItem label="Utilidad (Venta - Gastos)" value={ganancia_real} unit="COP" />
                     <StatItem label="Ganancia Existente en Caja" value={ganancia_existente_caja} unit="COP" />
                 </div>
                 <div className="space-y-2">
