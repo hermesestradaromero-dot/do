@@ -25,7 +25,7 @@ const StatItem = ({ label, value, unit, prefix }: { label: string; value: string
     <div className="flex justify-between items-center py-2 border-b last:border-b-0">
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className="text-base font-semibold font-code text-right">
-            {prefix}{typeof value === 'number' ? new Intl.NumberFormat('es-CO', {maximumFractionDigits: 2}).format(value) : value} {unit}
+            {prefix && <span className="text-primary">{prefix}</span>}{typeof value === 'number' ? new Intl.NumberFormat('es-CO', {maximumFractionDigits: 2}).format(value) : value} {unit}
         </p>
     </div>
 );
