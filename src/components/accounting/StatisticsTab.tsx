@@ -118,7 +118,7 @@ export function StatisticsTab({ localId }: { localId: string }) {
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <div className="space-y-2">
                     <h3 className="font-semibold text-lg text-primary border-b pb-2">Resumen Financiero</h3>
-                    <StatItem label="Venta de Arepas (estimada)" value={venta_de_arepas} unit="COP" />
+                    <StatItem label="Venta Total de Arepas" value={venta_de_arepas} unit="COP" />
                     <StatItem label="Suma Total de Gastos" value={stats.suma_total_gastos} unit="COP" />
                     <StatItem label="Ganancia Real (Ventas - Gastos)" value={ganancia_real} unit="COP" />
                     <StatItem label="Ganancia Existente en Caja" value={ganancia_existente_caja} unit="COP" />
