@@ -45,7 +45,7 @@ export default function DashboardPage() {
     }
     
     const storedCategories = localStorage.getItem(`expense_categories_${localId}`);
-    const initialCategories = [{ id: 'turno', name: 'Turno' }, { id: 'transporte', name: 'Transporte' }];
+    const initialCategories = [{ id: 'turno', name: 'Turnos' }, { id: 'transporte', name: 'Transporte' }];
     const parsedCategories = storedCategories ? JSON.parse(storedCategories) : initialCategories;
     setExpenseCategories(parsedCategories);
     if (!storedCategories) {
