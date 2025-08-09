@@ -46,7 +46,7 @@ export function SalesTab({ data, onChange }: SalesTabProps) {
                 />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="ventas_plataformas">Ventas en Plataformas</Label>
+                <Label htmlFor="ventas_plataformas">Ventas en Nequi/Daviplata</Label>
                 <CurrencyInput
                     id="ventas_plataformas"
                     value={data.ventas_plataformas}
