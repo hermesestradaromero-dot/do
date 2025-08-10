@@ -2,14 +2,16 @@
 import { useState, useEffect, useMemo } from 'react';
 import { DateRange } from 'react-day-picker';
 import { format } from 'date-fns';
-import type { AccountingData, DailyData } from '@/lib/types';
+import { es } from 'date-fns/locale';
+import type { AccountingData, DailyData, ExpenseCategory } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon, FileDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import * as XLSX from 'xlsx';
 
 const calculateInsumos = (produccion_total: number) => {
     let maiz = 0, azucar = 0, polvo = 0, mantequilla = 0, manteca = 0, sal = 0;
@@ -34,21 +36,31 @@ const StatItem = ({ label, value, unit, prefix }: { label: string; value: string
 export function StatisticsTab({ localId }: { localId: string }) {
     const [date, setDate] = useState<DateRange | undefined>({ from: new Date(), to: new Date() });
     const [allData, setAllData] = useState<AccountingData>({});
+    const [expenseCategories, setExpenseCategories] = useState<ExpenseCategory[]>([]);
 
     useEffect(() => {
         const storedData = localStorage.getItem(`accounting_data_${localId}`);
         if (storedData) {
             setAllData(JSON.parse(storedData));
         }
+        const storedCategories = localStorage.getItem(`expense_categories_${localId}`);
+        if(storedCategories) {
+            setExpenseCategories(JSON.parse(storedCategories));
+        } else {
+            setExpenseCategories([{ id: 'turno', name: 'Turnos' }, { id: 'transporte', name: 'Transporte' }]);
+        }
     }, [localId]);
-
-    const stats = useMemo(() => {
+    
+    const { stats, detailedExpenses } = useMemo(() => {
         const result = {
             suma_total_gastos: 0, numero_produccion_arepas: 0, prod_inicial: 0, prod_finaliza: 0,
-            ventas_total_caja: 0,
+            ventas_total_caja: 0, prod_cortesia: 0,
             insumos: { maiz: 0, azucar: 0, polvo: 0, mantequilla: 0, manteca: 0, sal: 0, queso: 0 }
         };
-        if (!date?.from) return result;
+        const detailedExpenses: { fecha: string; categoria: string; valor: number }[] = [];
+
+        if (!date?.from) return { stats: result, detailedExpenses };
+        
         const from = date.from;
         const to = date.to || from;
 
@@ -57,10 +69,32 @@ export function StatisticsTab({ localId }: { localId: string }) {
             const dayData: DailyData | undefined = allData[dateStr];
             if (dayData) {
                 const courtesyCost = dayData.production.prod_cortesia * 1000;
-                result.suma_total_gastos += dayData.expenses.items.reduce((sum, item) => sum + item.value, 0) + courtesyCost;
+                let dailyTotalExpenses = courtesyCost;
+
+                dayData.expenses.items.forEach(item => {
+                    dailyTotalExpenses += item.value;
+                    if(item.value > 0) {
+                        detailedExpenses.push({
+                            fecha: dateStr,
+                            categoria: item.name,
+                            valor: item.value
+                        });
+                    }
+                });
+                
+                if (courtesyCost > 0) {
+                    detailedExpenses.push({
+                        fecha: dateStr,
+                        categoria: 'Costo de Cortesías',
+                        valor: courtesyCost
+                    });
+                }
+                
+                result.suma_total_gastos += dailyTotalExpenses;
                 result.numero_produccion_arepas += dayData.production.prod_produccion;
                 result.prod_inicial += dayData.production.prod_inicial;
                 result.prod_finaliza += dayData.production.prod_finaliza;
+                result.prod_cortesia += dayData.production.prod_cortesia;
                 result.ventas_total_caja += dayData.sales.ventas_efectivo + dayData.sales.ventas_moneda + dayData.sales.ventas_plataformas;
 
                 const dailyInsumos = calculateInsumos(dayData.production.prod_produccion);
@@ -69,35 +103,80 @@ export function StatisticsTab({ localId }: { localId: string }) {
                 }
             }
         }
-        return result;
+        return { stats: result, detailedExpenses };
     }, [date, allData]);
 
-    const numero_venta_arepas = (stats.prod_inicial + stats.numero_produccion_arepas) - stats.prod_finaliza;
+    const numero_venta_arepas = (stats.prod_inicial + stats.numero_produccion_arepas) - stats.prod_finaliza - stats.prod_cortesia;
     const venta_de_arepas = numero_venta_arepas * 1000;
     const ganancia_real = venta_de_arepas - stats.suma_total_gastos;
     const ganancia_existente_caja = stats.ventas_total_caja;
     
     const insumos = stats.insumos;
 
+    const handleDownloadExcel = () => {
+        const wb = XLSX.utils.book_new();
+
+        // Resumen Sheet
+        const summaryData = [
+            ["Resumen Financiero"],
+            ["Concepto", "Valor"],
+            ["Venta Total de Arepas", venta_de_arepas],
+            ["Suma Total de Gastos", stats.suma_total_gastos],
+            ["Utilidad (Venta - Gastos)", ganancia_real],
+            ["Dinero en Caja", ganancia_existente_caja],
+            [],
+            ["Resumen de Producción"],
+            ["Concepto", "Valor"],
+            ["N° de Arepas Producidas", stats.numero_produccion_arepas, "uds"],
+            ["N° de Arepas Vendidas", numero_venta_arepas, "uds"],
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+        XLSX.utils.book_append_sheet(wb, wsSummary, "Resumen");
+
+        // Gastos Sheet
+        const wsExpenses = XLSX.utils.json_to_sheet(detailedExpenses);
+        XLSX.utils.book_append_sheet(wb, wsExpenses, "Detalle de Gastos");
+        
+        // Insumos Sheet
+        const insumosData = [
+            ["Consumo de Insumos (Período)"],
+            ["Insumo", "Cantidad", "Unidad"],
+            ["Maíz", insumos.maiz, "Kg"],
+            ["Azúcar", insumos.azucar, "Kg"],
+            ["Polvo de Hornear", insumos.polvo, "Kg"],
+            ["Mantequilla", insumos.mantequilla, "Kg"],
+            ["Manteca", insumos.manteca, "Kg"],
+            ["Sal", insumos.sal, "Kg"],
+            ["Queso", parseFloat(insumos.queso.toFixed(2)), "Bloques"],
+        ];
+        const wsInsumos = XLSX.utils.aoa_to_sheet(insumosData);
+        XLSX.utils.book_append_sheet(wb, wsInsumos, "Consumo de Insumos");
+
+        const fromDate = date?.from ? format(date.from, 'yyyy-MM-dd') : 'inicio';
+        const toDate = date?.to ? format(date.to, 'yyyy-MM-dd') : fromDate;
+        XLSX.writeFile(wb, `Reporte_LocalControl_${fromDate}_a_${toDate}.xlsx`);
+    };
+
+
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Estadísticas e Inventarios</CardTitle>
                 <CardDescription>Seleccione un período para ver las estadísticas calculadas y el consumo de insumos.</CardDescription>
-                <div className="pt-4">
+                <div className="pt-4 flex flex-wrap items-center gap-2">
                     <Popover>
                         <PopoverTrigger asChild>
                             <Button
                                 id="date"
                                 variant={"outline"}
-                                className={cn("w-[300px] justify-start text-left font-normal", !date && "text-muted-foreground")}
+                                className={cn("w-full sm:w-[300px] justify-start text-left font-normal", !date && "text-muted-foreground")}
                             >
                                 <CalendarIcon className="mr-2 h-4 w-4" />
                                 {date?.from ? (
                                     date.to ? (
-                                        <>{format(date.from, "LLL dd, y")} - {format(date.to, "LLL dd, y")}</>
+                                        <>{format(date.from, "d 'de' LLL, y", {locale: es})} - {format(date.to, "d 'de' LLL, y", {locale: es})}</>
                                     ) : (
-                                        format(date.from, "LLL dd, y")
+                                        format(date.from, "d 'de' LLL, y", {locale: es})
                                     )
                                 ) : (
                                     <span>Seleccione una fecha</span>
@@ -112,9 +191,14 @@ export function StatisticsTab({ localId }: { localId: string }) {
                                 selected={date}
                                 onSelect={setDate}
                                 numberOfMonths={2}
+                                locale={es}
                             />
                         </PopoverContent>
                     </Popover>
+                    <Button onClick={handleDownloadExcel} className="w-full sm:w-auto">
+                        <FileDown className="mr-2"/>
+                        Descargar Excel
+                    </Button>
                 </div>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
@@ -141,7 +225,7 @@ export function StatisticsTab({ localId }: { localId: string }) {
                     <StatItem label="Mantequilla" value={insumos.mantequilla} unit="Kg" />
                     <StatItem label="Manteca" value={insumos.manteca} unit="Kg" />
                     <StatItem label="Sal" value={insumos.sal} unit="Kg" />
-                    <StatItem label="Queso" value={insumos.queso} unit="Bloques" />
+                    <StatItem label="Queso" value={parseFloat(insumos.queso.toFixed(2))} unit="Bloques" />
                 </div>
             </CardFooter>
         </Card>
