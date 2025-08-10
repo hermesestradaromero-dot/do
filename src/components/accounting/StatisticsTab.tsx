@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar as CalendarIcon, FileDown } from 'lucide-react';
+import { Calendar as CalendarIcon, FileSpreadsheet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import * as XLSX from 'xlsx';
@@ -196,7 +196,7 @@ export function StatisticsTab({ localId }: { localId: string }) {
                         </PopoverContent>
                     </Popover>
                     <Button onClick={handleDownloadExcel} className="w-full sm:w-auto">
-                        <FileDown className="mr-2"/>
+                        <FileSpreadsheet className="mr-2 h-4 w-4"/>
                         Descargar Excel
                     </Button>
                 </div>
