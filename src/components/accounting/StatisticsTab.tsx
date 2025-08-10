@@ -196,7 +196,7 @@ export function StatisticsTab({ localId }: { localId: string }) {
                         </PopoverContent>
                     </Popover>
                     <Button onClick={handleDownloadExcel} className="w-full sm:w-auto">
-                        <FileSpreadsheet className="mr-2 h-4 w-4"/>
+                        <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600"/>
                         Descargar Excel
                     </Button>
                 </div>
